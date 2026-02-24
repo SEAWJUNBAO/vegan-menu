@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>亲爱的专用：大马素食大赏</title>
+    <style>
+        :root { --main-color: #4CAF50; --bg-color: #f9f9f9; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); margin: 0; padding: 20px; }
+        h1 { text-align: center; color: #333; font-size: 1.5rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+        .category { background: white; border-radius: 15px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h2 { color: var(--main-color); font-size: 1.1rem; border-left: 4px solid var(--main-color); padding-left: 10px; margin: 10px 0; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .item { padding: 10px; border: 1px solid #eee; border-radius: 8px; font-size: 0.9rem; transition: 0.3s; cursor: pointer; display: flex; align-items: center; }
+        .item.selected { background: #e8f5e9; border-color: var(--main-color); color: var(--main-color); font-weight: bold; }
+        .item::before { content: '○'; margin-right: 8px; font-size: 0.8rem; }
+        .item.selected::before { content: '✔'; }
+        .footer { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); text-align: center; }
+        button { background: var(--main-color); color: white; border: none; padding: 12px 30px; border-radius: 25px; font-size: 1rem; width: 80%; font-weight: bold; }
+        .copy-hint { color: var(--main-color); margin-top: 10px; display: none; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<h1>🥗 专属心动菜单</h1>
+<div class="subtitle">"今天想吃什么？点好我带你去吃"</div>
+
+<div id="menu-container"></div>
+
+<div style="height: 80px;"></div>
+<div class="footer">
+    <button onclick="finishOrder()">选好了，发给男朋友！</button>
+    <div id="copyHint" class="copy-hint">已复制到剪贴板，快去粘贴发给他吧！❤️</div>
+</div>
+
+<script>
+const menuData = {
+    "🍜 经典面食": ["素咖喱叻沙", "素槟城福建面", "素干捞云吞面", "素炒粿条", "素板面", "素爪哇面", "素砂拉越叻沙", "素卤面", "素怡保河粉", "素星洲炒米", "素瓦煲鸡饭", "素椰浆饭", "素蓝花饭", "素黄姜饭", "素广���炒"],
+    "🍛 镇店热菜": ["奶油鲍鱼菇", "妈蜜素排骨", "甘香素肉片", "宫保素丁", "麦片豆腐", "铁板日本豆腐", "姜丝素鱼片", "泰式酸辣素鱼", "南乳炸素肉", "咕噜肉", "罗汉斋", "清炒番薯叶", "咸蛋黄苦瓜", "参巴臭豆", "亚参素鱼", "瓦煲咖喱菜", "黄金豆腐", "腐乳油麦", "炸腐竹卷", "素梅菜扣肉"],
+    "🍢 街头风味": ["素煎饼", "素穆塔巴克", "素沙爹", "素印度炒面", "素印度香料饭", "素乌达", "炸香蕉", "炸木薯", "咖喱角", "娘惹粽", "曼煎糕", "红豆糖水", "摩摩喳喳", "煎蕊"],
+    "🍕 西式创意": ["素汉堡", "蘑菇汤配蒜蓉面包", "素玛格丽特披萨", "奶油蘑菇意面", "番茄罗勒意面", "素凯撒沙拉", "烤南瓜沙拉", "松露薯条", "牛油果吐司", "鲜果华夫饼"]
+};
+
+const container = document.getElementById('menu-container');
+const selectedItems = new Set();
+
+for (const [category, items] of Object.entries(menuData)) {
+    let section = `<div class="category"><h2>${category}</h2><div class="menu-grid">`;
+    items.forEach(item => {
+        section += `<div class="item" onclick="toggleItem(this, '${item}')">${item}</div>`;
+    });
+    section += `</div></div>`;
+    container.innerHTML += section;
+}
+
+function toggleItem(el, name) {
+    el.classList.toggle('selected');
+    if (selectedItems.has(name)) {
+        selectedItems.delete(name);
+    } else {
+        selectedItems.add(name);
+    }
+}
+
+function finishOrder() {
+    if (selectedItems.size === 0) {
+        alert("亲爱的，你还没选呢！");
+        return;
+    }
+    const orderList = Array.from(selectedItems).join('、');
+    const text = `亲爱的，今天我想吃：\n${orderList}\n等你买给我哦！❤️`;
+    
+    const el = document.createElement('textarea');
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    
+    document.getElementById('copyHint').style.display = 'block';
+    setTimeout(() => { document.getElementById('copyHint').style.display = 'none'; }, 3000);
+    alert("点餐成功！清单已自动复制，直接发给他就行啦~");
+}
+</script>
+
+</body>
+</html>
